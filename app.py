@@ -24,7 +24,7 @@ password_list=[]
 gmail_list1=[]
 password_list1=[]
 
-
+#rayan
 
 #disease_dic= ["Eye Spot","Healthy Leaf","Red Leaf Spot","Redrot","Ring Spot"]
 
