@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bulk Prediction Results</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='css/features.css') }}" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    .result-container {
+      margin-top: 4rem;
+      margin-bottom: 4rem;
+      padding: 2rem;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .page-title {
+      text-align: center;
+      color: white;
+      font-weight: 700;
+      font-size: 2.5rem;
+      margin-bottom: 40px;
+      text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .result-item {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 25px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      animation: slideIn 0.5s ease;
+      border-left: 5px solid #667eea;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .result-item:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .image-name {
+      font-weight: 600;
+      color: #333;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .image-name::before {
+      content: '📄';
+      font-size: 1.5rem;
+    }
+
+    .prediction-badge {
+      display: inline-block;
+      padding: 8px 20px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-radius: 20px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .result-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .detail-box {
+      background: rgba(102, 126, 234, 0.05);
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 3px solid #667eea;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #667eea;
+      font-size: 0.9rem;
+      margin-bottom: 5px;
+    }
+
+    .detail-value {
+      color: #333;
+      font-size: 0.95rem;
+    }
+
+    .back-button {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #667eea;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      background: white;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95));
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 12px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .summary-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .summary-card h3 {
+      color: #667eea;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .summary-stats {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 767px) {
+      .page-title {
+        font-size: 1.8rem;
+      }
+      .result-container {
+        padding: 1rem;
+      }
+      .back-button {
+        top: 10px;
+        left: 10px;
+        padding: 10px 20px;
+      }
+    }
+  </style>
+</head>
+<body class="animated-gradient">
+
+<!-- Theme Toggle Button -->
+<button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">🌙</button>
+
+<!-- Navigation Bar -->
+<nav class="top-navbar">
+  <button class="back-button" id="backBtn">← Back to Upload</button>
+  <div class="nav-actions">
+    <button class="nav-btn" id="homeBtn">🏠 Home</button>
+    <button class="nav-btn logout-btn" id="logoutBtn">🚪 Logout</button>
+  </div>
+</nav>
+
+<div class="container result-container">
+  <h1 class="page-title">📊 Bulk Analysis Results</h1>
+
+  <!-- Summary Card -->
+  <div class="summary-card">
+    <h3>Analysis Summary</h3>
+    <div class="summary-stats">
+      <div class="stat-item">
+        <div class="stat-number">{{ results|length }}</div>
+        <div class="stat-label">Images Analyzed</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart Analytics -->
+  <div class="chart-container">
+    <h3>📈 Prediction Distribution</h3>
+    <div class="chart-wrapper">
+      <canvas id="resultsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Individual Results -->
+  {% for result in results %}
+  <div class="result-item">
+    <div class="result-header">
+      <div class="image-name">{{ result.filename }}</div>
+      <div class="prediction-badge">{{ result.prediction }}</div>
+    </div>
+    
+    <div class="result-details">
+      <div class="detail-box">
+        <div class="detail-label">Prediction</div>
+        <div class="detail-value">{{ result.prediction }}</div>
+      </div>
+      
+      <div class="detail-box">
+        <div class="detail-label">Confidence Score</div>
+        <div class="detail-value">{{ result.accuracy }}</div>
+      </div>
+      
+      <div class="detail-box">
+        <div class="detail-label">Cause</div>
+        <div class="detail-value">{{ result.cause }}</div>
+      </div>
+      
+      <div class="detail-box">
+        <div class="detail-label">Treatment</div>
+        <div class="detail-value">{{ result.treatment }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Export Options -->
+  <div class="text-center mt-4">
+    <button onclick="exportToCSV()" class="btn btn-lg" style="background: var(--gradient-primary); color: white; border: none; padding: 15px 40px; border-radius: 12px; font-weight: 600;">
+      📥 Export Results to CSV
+    </button>
+  </div>
+
+</div>
+
+<div class="footer">
+  &copy; 2025 RetinoDetect AI. All rights reserved.
+  <span class="model-info-badge">Model: EfficientNetB0</span>
+</div>
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='scripts/theme-manager.js') }}"></script>
+<script src="{{ url_for('static', filename='scripts/utils.js') }}"></script>
+
+<!-- Data from server (Jinja2 template) -->
+<script type="application/json" id="results-data">
+  [
+    {% for result in results %}
+    {
+      "filename": "{{ result.filename }}",
+      "prediction": "{{ result.prediction }}",
+      "accuracy": "{{ result.accuracy }}",
+      "cause": "{{ result.cause }}",
+      "treatment": "{{ result.treatment }}"
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+</script>
+
+<script>
+// Extract results data from JSON script tag
+const resultsData = JSON.parse(document.getElementById('results-data').textContent);
+
+// Initialize Chart
+document.addEventListener('DOMContentLoaded', function() {
+  const chartData = ChartDataProcessor.processResults(resultsData);
+  
+  const ctx = document.getElementById('resultsChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: chartData.labels.map(label => label.replace('_', ' ')),
+      datasets: [{
+        data: chartData.data,
+        backgroundColor: [
+          '#4caf50',
+          '#ff9800',
+          '#f44336',
+          '#9c27b0',
+          '#2196f3'
+        ],
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            font: {
+              size: 12,
+              family: 'Poppins'
+            }
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const label = context.label || '';
+              const value = context.parsed || 0;
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const percentage = ((value / total) * 100).toFixed(1);
+              return `${label}: ${value} (${percentage}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+  
+  // Save to history
+  resultsData.forEach(result => {
+    HistoryManager.save(result);
+  });
+  
+  Toast.success(`Successfully analyzed ${resultsData.length} images!`);
+});
+
+// Export to CSV function
+function exportToCSV() {
+  const headers = ['Filename', 'Prediction', 'Confidence', 'Cause', 'Treatment'];
+  const rows = resultsData.map(r => [
+    r.filename,
+    r.prediction,
+    r.accuracy,
+    r.cause,
+    r.treatment
+  ]);
+  
+  const csv = [headers, ...rows].map(row => 
+    row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+  ).join('\n');
+  
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bulk-results-${Date.now()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  Toast.success('Results exported to CSV successfully!');
+}
+
+// Navigation button handlers
+document.getElementById('backBtn').addEventListener('click', function() {
+  window.location.href = "{{ url_for('disease_prediction') }}";
+});
+
+document.getElementById('homeBtn').addEventListener('click', function() {
+  window.location.href = "{{ url_for('home') }}";
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+  window.location.href = "{{ url_for('home') }}";
+});
+</script>
+
+</body>
+</html>

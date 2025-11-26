@@ -1,0 +1,5 @@
+cd /d "path"
+
+conda activate leaf_disease 
+
+python app.py

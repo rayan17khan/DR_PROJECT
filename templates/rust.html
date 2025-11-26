@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Upload Retina Image</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .container-box {
+      max-width: 700px;
+      margin: 80px auto 40px;
+      padding: 40px;
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.6s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    h2.title {
+      text-align: center;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 0.95rem;
+      margin-bottom: 30px;
+    }
+
+    .upload-mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .mode-btn {
+      padding: 10px 25px;
+      border: 2px solid #667eea;
+      background: white;
+      color: #667eea;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .mode-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .custom-file-upload {
+      border: 3px dashed #667eea;
+      display: block;
+      padding: 40px 20px;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+      border-radius: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .custom-file-upload:hover {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+      border-color: #764ba2;
+      transform: scale(1.02);
+    }
+
+    .custom-file-upload i {
+      font-size: 3rem;
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .preview-container {
+      margin-top: 25px;
+      display: none;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .preview-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .preview-item .remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(255, 0, 0, 0.8);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 25px;
+      height: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .preview-item .remove-btn:hover {
+      background: rgba(255, 0, 0, 1);
+      transform: scale(1.1);
+    }
+
+    .btn-predict {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      padding: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-predict:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+      background: linear-gradient(135deg, #764ba2, #667eea);
+    }
+
+    .btn-predict:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .spinner {
+      border: 4px solid rgba(102, 126, 234, 0.2);
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.95), rgba(118, 75, 162, 0.95));
+      backdrop-filter: blur(10px);
+      color: white;
+      padding: 12px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 767px) {
+      .container-box {
+        margin: 40px 15px;
+        padding: 25px;
+      }
+      .upload-mode-toggle {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container container-box">
+  <h2 class="title">Diabetic Retinopathy Detection</h2>
+  <p class="subtitle">Upload retina images for AI-powered analysis</p>
+
+  <!-- Upload Mode Toggle -->
+  <div class="upload-mode-toggle">
+    <button type="button" class="mode-btn active" onclick="switchMode('single')">Single Image</button>
+    <button type="button" class="mode-btn" onclick="switchMode('bulk')">Bulk Upload (5-6 images)</button>
+  </div>
+
+  <!-- Single Upload Form -->
+  <form id="single-form" method="post" enctype="multipart/form-data">
+    <label for="inputfile" class="form-label">Upload Retina Image:</label>
+    <div class="file-input-wrapper">
+      <label for="inputfile" class="custom-file-upload">
+        <div class="upload-icon">📤</div>
+        <div><strong>Click to upload</strong> or drag and drop</div>
+        <div style="font-size: 0.85rem; color: #999; margin-top: 5px;">JPEG, PNG (Max 10MB)</div>
+      </label>
+      <input type="file" name="file" class="form-control" id="inputfile" accept=".jpg,.jpeg,.png" onchange="preview_single_image(event)" required>
+    </div>
+    
+    <div class="preview-container" id="single-preview">
+      <img id="output-image" class="img-fluid mx-auto d-block" style="max-width: 100%; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.2);" alt="Preview Image" />
+    </div>
+
+    <div class="d-grid gap-2 mt-4">
+      <button class="btn btn-predict btn-lg" type="submit">🔍 Analyze Image</button>
+    </div>
+  </form>
+
+  <!-- Bulk Upload Form -->
+  <form id="bulk-form" method="post" action="/disease-predict-bulk" enctype="multipart/form-data" style="display: none;">
+    <label for="bulkfile" class="form-label">Upload Multiple Images (5-6 images):</label>
+    <div class="file-input-wrapper">
+      <label for="bulkfile" class="custom-file-upload">
+        <div class="upload-icon">📁</div>
+        <div><strong>Click to upload multiple images</strong></div>
+        <div style="font-size: 0.85rem; color: #999; margin-top: 5px;">Select 5-6 retina images at once</div>
+      </label>
+      <input type="file" name="files" class="form-control" id="bulkfile" accept=".jpg,.jpeg,.png" multiple onchange="preview_bulk_images(event)" required>
+    </div>
+    
+    <div class="preview-container" id="bulk-preview">
+      <div class="preview-grid" id="preview-grid"></div>
+    </div>
+
+    <div class="d-grid gap-2 mt-4">
+      <button class="btn btn-predict btn-lg" type="submit">🔍 Analyze All Images</button>
+    </div>
+  </form>
+
+  <div class="loading-spinner" id="loading">
+    <div class="spinner"></div>
+    <p style="margin-top: 15px; color: #667eea; font-weight: 600;">Processing images...</p>
+  </div>
+</div>
+
+<div class="footer">
+  &copy; 2025 RetinoDetect AI. All rights reserved.
+</div>
+
+<script>
+  let selectedFiles = [];
+
+  function switchMode(mode) {
+    const singleForm = document.getElementById('single-form');
+    const bulkForm = document.getElementById('bulk-form');
+    const buttons = document.querySelectorAll('.mode-btn');
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+
+    if (mode === 'single') {
+      singleForm.style.display = 'block';
+      bulkForm.style.display = 'none';
+      buttons[0].classList.add('active');
+    } else {
+      singleForm.style.display = 'none';
+      bulkForm.style.display = 'block';
+      buttons[1].classList.add('active');
+    }
+
+    // Reset previews
+    document.getElementById('single-preview').style.display = 'none';
+    document.getElementById('bulk-preview').style.display = 'none';
+    document.getElementById('preview-grid').innerHTML = '';
+    selectedFiles = [];
+  }
+
+  function preview_single_image(event) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      const output = document.getElementById('output-image');
+      output.src = reader.result;
+      document.getElementById('single-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(event.target.files[0]);
+  }
+
+  function preview_bulk_images(event) {
+    const files = Array.from(event.target.files);
+    
+    if (files.length > 6) {
+      alert('Please select maximum 6 images');
+      event.target.value = '';
+      return;
+    }
+
+    selectedFiles = files;
+    const previewGrid = document.getElementById('preview-grid');
+    previewGrid.innerHTML = '';
+
+    files.forEach((file, index) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'preview-item';
+        previewItem.innerHTML = `
+          <img src="${e.target.result}" alt="Preview ${index + 1}">
+          <button type="button" class="remove-btn" onclick="removeImage(${index})">×</button>
+        `;
+        previewGrid.appendChild(previewItem);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('bulk-preview').style.display = 'block';
+  }
+
+  function removeImage(index) {
+    selectedFiles.splice(index, 1);
+    const dataTransfer = new DataTransfer();
+    selectedFiles.forEach(file => dataTransfer.items.add(file));
+    document.getElementById('bulkfile').files = dataTransfer.files;
+    
+    // Refresh preview
+    const event = { target: { files: selectedFiles } };
+    preview_bulk_images(event);
+  }
+
+  // Show loading spinner on form submit
+  document.getElementById('single-form').addEventListener('submit', function() {
+    document.getElementById('loading').style.display = 'block';
+  });
+
+  document.getElementById('bulk-form').addEventListener('submit', function() {
+    document.getElementById('loading').style.display = 'block';
+  });
+</script>
+
+</body>
+</html>
